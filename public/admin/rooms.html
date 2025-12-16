@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Rooms - SeatingMaster</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="nav">
+            <div class="brand">
+                <div class="logo">SM</div>
+                <div>
+                    <h1>SeatingMaster</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <nav class="actions">
+                <a class="btn" href='/'>Public Site</a>
+            </nav>
+        </header>
+
+        <div class="admin-header">
+            <div>
+                <h2 class="admin-page-title">Rooms</h2>
+                <p class="admin-page-subtitle">Define exam rooms with capacity and seating layout</p>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="departments.html">Departments</a>
+                <a href="semesters.html">Semesters</a>
+                <a href="rooms.html" class="active">Rooms</a>
+                <a href="students.html">Students</a>
+                <a href="generate.html">Generate</a>
+            </nav>
+        </div>
+
+        <div class="admin-card">
+            <h3>Create New Room</h3>
+            <form id="roomForm" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomCode">Room Code</label>
+                        <input type="text" id="roomCode" name="code" placeholder="e.g., R101" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomName">Room Name</label>
+                        <input type="text" id="roomName" name="name" placeholder="e.g., Main Hall" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomRows">Number of Rows</label>
+                        <input type="number" id="roomRows" name="rows" placeholder="e.g., 10" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomCols">Number of Columns</label>
+                        <input type="number" id="roomCols" name="cols" placeholder="e.g., 15" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomCapacity">Total Capacity</label>
+                        <input type="number" id="roomCapacity" name="capacity" placeholder="e.g., 150" min="1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn primary">Create Room</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3>All Rooms</h3>
+            <div id="list-container">
+                <table class="admin-table" id="list">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Layout</th>
+                            <th>Capacity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <div class="empty-state-icon">🏫</div>
+                                <p>No rooms found. Create your first room above.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <div>© SeatingMaster • Admin Panel</div>
+        </footer>
+    </div>
+
+    <script>
+        async function load() {
+            try {
+                const res = await fetch('/api/rooms');
+                const json = await res.json();
+                const t = document.getElementById('list');
+                
+                if (json.length === 0) {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Layout</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <div class="empty-state-icon">🏫</div>
+                                    <p>No rooms found. Create your first room above.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    `;
+                } else {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Layout</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${json.map(r => `<tr><td>${r.id}</td><td>${r.code}</td><td>${r.name}</td><td>${r.rows}x${r.cols}</td><td>${r.capacity}</td></tr>`).join('')}
+                        </tbody>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+            }
+        }
+
+        document.getElementById('roomForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const code = fd.get('code');
+            const name = fd.get('name');
+            const rows = fd.get('rows');
+            const cols = fd.get('cols');
+            const capacity = fd.get('capacity');
+            
+            if (!code || !name || !rows || !cols || !capacity) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/rooms', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        code: code.trim(),
+                        name: name.trim(),
+                        rows: parseInt(rows),
+                        cols: parseInt(cols),
+                        capacity: parseInt(capacity)
+                    }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (res.ok) {
+                    e.target.reset();
+                    load();
+                } else {
+                    alert('Error creating room');
+                }
+            } catch (error) {
+                console.error('Error creating room:', error);
+                alert('Error creating room');
+            }
+        });
+
+        load();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate Seating Plan - SeatingMaster</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="nav">
+            <div class="brand">
+                <div class="logo">SM</div>
+                <div>
+                    <h1>SeatingMaster</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <nav class="actions">
+                <a class="btn" href='/'>Public Site</a>
+            </nav>
+        </header>
+
+        <div class="admin-header">
+            <div>
+                <h2 class="admin-page-title">Generate Seating Plan</h2>
+                <p class="admin-page-subtitle">Create optimized seating arrangements for exams</p>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="departments.html">Departments</a>
+                <a href="semesters.html">Semesters</a>
+                <a href="rooms.html">Rooms</a>
+                <a href="students.html">Students</a>
+                <a href="generate.html" class="active">Generate</a>
+            </nav>
+        </div>
+
+        <div class="admin-card">
+            <h3>Plan Configuration</h3>
+            <p style="color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 20px;">
+                Enter comma-separated IDs for rooms and semesters. The system will generate an optimized seating plan.
+            </p>
+            <form id="genForm" class="admin-form">
+                <div class="form-group">
+                    <label for="planTitle">Plan Title</label>
+                    <input type="text" id="planTitle" name="title" placeholder="e.g., Midterm Exam 2024" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomIds">Room IDs (comma-separated)</label>
+                        <input type="text" id="roomIds" name="room_ids" placeholder="e.g., 1, 2, 3" required>
+                        <small style="color: rgba(255,255,255,0.5); font-size: 12px;">Enter room IDs separated by commas</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="semesterIds">Semester IDs (comma-separated)</label>
+                        <input type="text" id="semesterIds" name="semester_ids" placeholder="e.g., 1, 2, 3" required>
+                        <small style="color: rgba(255,255,255,0.5); font-size: 12px;">Enter semester IDs separated by commas</small>
+                    </div>
+                </div>
+                <button type="submit" class="btn primary">Generate Seating Plan</button>
+            </form>
+        </div>
+
+        <div id="result-container" style="display: none;">
+            <div class="admin-card">
+                <h3>Generation Result</h3>
+                <div id="result" class="result-box"></div>
+                <div id="success-message" class="success-message" style="display: none;"></div>
+                <div id="error-message" class="error-message" style="display: none;"></div>
+                <div id="download-row" class="button-row" style="display: none; margin-top: 12px;">
+                    <a id="download-btn" class="btn primary" href="#" target="_blank">Download PDF</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div>© SeatingMaster • Admin Panel</div>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('genForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const title = fd.get('title');
+            const roomIdsStr = fd.get('room_ids');
+            const semesterIdsStr = fd.get('semester_ids');
+            
+            if (!title || !roomIdsStr || !semesterIdsStr) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const room_ids = roomIdsStr.split(',').map(s => parseInt(s.trim())).filter(Boolean);
+            const semester_ids = semesterIdsStr.split(',').map(s => parseInt(s.trim())).filter(Boolean);
+
+            if (room_ids.length === 0 || semester_ids.length === 0) {
+                alert('Please enter valid room and semester IDs');
+                return;
+            }
+
+            const resultContainer = document.getElementById('result-container');
+            const resultBox = document.getElementById('result');
+            const successMsg = document.getElementById('success-message');
+            const errorMsg = document.getElementById('error-message');
+            const downloadRow = document.getElementById('download-row');
+            const downloadBtn = document.getElementById('download-btn');
+
+            resultContainer.style.display = 'block';
+            resultBox.textContent = 'Generating seating plan...';
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+            downloadRow.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/generate', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        title: title.trim(),
+                        room_ids,
+                        semester_ids
+                    }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const json = await res.json();
+
+                if (res.ok) {
+                    const planId = json.plan_id || json.id;
+                    resultBox.textContent = JSON.stringify(json, null, 2);
+                    successMsg.textContent = `Seating plan "${title}" generated successfully! Plan ID: ${planId || 'N/A'}`;
+                    successMsg.style.display = 'block';
+                    errorMsg.style.display = 'none';
+
+                    if (planId) {
+                        downloadBtn.href = `/api/plans/${planId}/export`;
+                        downloadRow.style.display = 'flex';
+                    }
+                } else {
+                    resultBox.textContent = JSON.stringify(json, null, 2);
+                    errorMsg.textContent = json.error || 'Error generating seating plan';
+                    errorMsg.style.display = 'block';
+                    successMsg.style.display = 'none';
+                    downloadRow.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error generating plan:', error);
+                resultBox.textContent = 'Error: ' + error.message;
+                errorMsg.textContent = 'Failed to generate seating plan. Please check your input and try again.';
+                errorMsg.style.display = 'block';
+                successMsg.style.display = 'none';
+                downloadRow.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

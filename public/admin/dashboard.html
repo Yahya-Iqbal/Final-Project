@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset='utf-8'>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Dashboard - SeatingMaster</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel='stylesheet' href='../styles.css'>
+</head>
+
+<body>
+    <div class='container'>
+        <header class="nav">
+            <div class="brand">
+                <div class="logo">SM</div>
+                <div>
+                    <h1>SeatingMaster</h1>
+                    <p>Admin Dashboard</p>
+                </div>
+            </div>
+            <nav class="actions">
+                <a class="btn" href='/'>Public Site</a>
+            </nav>
+        </header>
+
+        <div class="admin-header">
+            <div>
+                <h2 class="admin-page-title">Admin Dashboard</h2>
+                <p class="admin-page-subtitle">Manage your seating arrangements and system configuration</p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3>Quick Navigation</h3>
+            <div class="dashboard-grid">
+                <a href="departments.html" class="dashboard-card">
+                    <div class="dashboard-card-icon">🏢</div>
+                    <h3>Departments</h3>
+                    <p>Create and manage academic departments</p>
+                </a>
+                <a href="semesters.html" class="dashboard-card">
+                    <div class="dashboard-card-icon">📚</div>
+                    <h3>Semesters</h3>
+                    <p>Configure semesters for each department</p>
+                </a>
+                <a href="rooms.html" class="dashboard-card">
+                    <div class="dashboard-card-icon">🏫</div>
+                    <h3>Rooms</h3>
+                    <p>Define exam rooms with capacity and layout</p>
+                </a>
+                <a href="students.html" class="dashboard-card">
+                    <div class="dashboard-card-icon">👥</div>
+                    <h3>Students</h3>
+                    <p>Import and manage student records</p>
+                </a>
+                <a href="generate.html" class="dashboard-card">
+                    <div class="dashboard-card-icon">🎯</div>
+                    <h3>Generate Plan</h3>
+                    <p>Create optimized seating arrangements</p>
+                </a>
+            </div>
+        </div>
+
+        <footer>
+            <div>© SeatingMaster • Admin Panel</div>
+        </footer>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Students - SeatingMaster</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="nav">
+            <div class="brand">
+                <div class="logo">SM</div>
+                <div>
+                    <h1>SeatingMaster</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <nav class="actions">
+                <a class="btn" href='/'>Public Site</a>
+            </nav>
+        </header>
+
+        <div class="admin-header">
+            <div>
+                <h2 class="admin-page-title">Students</h2>
+                <p class="admin-page-subtitle">Import and manage student records</p>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="departments.html">Departments</a>
+                <a href="semesters.html">Semesters</a>
+                <a href="rooms.html">Rooms</a>
+                <a href="students.html" class="active">Students</a>
+                <a href="generate.html">Generate</a>
+            </nav>
+        </div>
+
+        <div class="admin-card">
+            <h3>Add New Student</h3>
+            <form id="stuForm" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="stuRollNo">Roll Number</label>
+                        <input type="text" id="stuRollNo" name="roll_no" placeholder="e.g., CS-2024-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stuFullName">Full Name</label>
+                        <input type="text" id="stuFullName" name="full_name" placeholder="e.g., John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stuSemesterId">Semester ID</label>
+                        <input type="number" id="stuSemesterId" name="semester_id" placeholder="e.g., 1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn primary">Add Student</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3>Bulk Import via CSV</h3>
+            <p style="color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 16px;">
+                Upload a CSV file with columns: roll_no, full_name, semester_id
+            </p>
+            <form id="csvForm" enctype="multipart/form-data" class="admin-form">
+                <div class="form-group">
+                    <label for="csvFile">CSV File</label>
+                    <input type="file" id="csvFile" name="file" accept=".csv" required>
+                </div>
+                <button type="submit" class="btn primary">Upload CSV</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3>All Students</h3>
+            <div id="list-container">
+                <table class="admin-table" id="list">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Roll Number</th>
+                            <th>Full Name</th>
+                            <th>Semester ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="empty-state-icon">👥</div>
+                                <p>No students found. Add students manually or upload a CSV file.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <div>© SeatingMaster • Admin Panel</div>
+        </footer>
+    </div>
+
+    <script>
+        async function load() {
+            try {
+                const res = await fetch('/api/students');
+                const json = await res.json();
+                const t = document.getElementById('list');
+                
+                if (json.length === 0) {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Roll Number</th>
+                                <th>Full Name</th>
+                                <th>Semester ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <div class="empty-state-icon">👥</div>
+                                    <p>No students found. Add students manually or upload a CSV file.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    `;
+                } else {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Roll Number</th>
+                                <th>Full Name</th>
+                                <th>Semester ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${json.map(s => `<tr><td>${s.id}</td><td>${s.roll_no}</td><td>${s.full_name}</td><td>${s.semester_id}</td></tr>`).join('')}
+                        </tbody>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading students:', error);
+            }
+        }
+
+        document.getElementById('stuForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const roll_no = fd.get('roll_no');
+            const full_name = fd.get('full_name');
+            const semester_id = fd.get('semester_id');
+            
+            if (!roll_no || !full_name || !semester_id) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/students', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        roll_no: roll_no.trim(),
+                        full_name: full_name.trim(),
+                        semester_id: parseInt(semester_id)
+                    }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (res.ok) {
+                    e.target.reset();
+                    load();
+                } else {
+                    alert('Error adding student');
+                }
+            } catch (error) {
+                console.error('Error adding student:', error);
+                alert('Error adding student');
+            }
+        });
+
+        document.getElementById('csvForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = e.target.file.files[0];
+            
+            if (!f) {
+                alert('Please select a CSV file');
+                return;
+            }
+
+            try {
+                const form = new FormData();
+                form.append('file', f);
+                
+                const res = await fetch('/api/students/upload', {
+                    method: 'POST',
+                    body: form
+                });
+                
+                if (res.ok) {
+                    e.target.reset();
+                    load();
+                    alert('CSV uploaded successfully!');
+                } else {
+                    alert('Error uploading CSV');
+                }
+            } catch (error) {
+                console.error('Error uploading CSV:', error);
+                alert('Error uploading CSV');
+            }
+        });
+
+        load();
+    </script>
+</body>
+
+</html>

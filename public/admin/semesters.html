@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Semesters - SeatingMaster</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="nav">
+            <div class="brand">
+                <div class="logo">SM</div>
+                <div>
+                    <h1>SeatingMaster</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <nav class="actions">
+                <a class="btn" href='/'>Public Site</a>
+            </nav>
+        </header>
+
+        <div class="admin-header">
+            <div>
+                <h2 class="admin-page-title">Semesters</h2>
+                <p class="admin-page-subtitle">Configure semesters for each department</p>
+            </div>
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="departments.html">Departments</a>
+                <a href="semesters.html" class="active">Semesters</a>
+                <a href="rooms.html">Rooms</a>
+                <a href="students.html">Students</a>
+                <a href="generate.html">Generate</a>
+            </nav>
+        </div>
+
+        <div class="admin-card">
+            <h3>Create New Semester</h3>
+            <form id="semForm" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="semDeptId">Department ID</label>
+                        <input type="number" id="semDeptId" name="department_id" placeholder="e.g., 1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="semCode">Semester Code</label>
+                        <input type="text" id="semCode" name="code" placeholder="e.g., BS-CS-1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="semTitle">Semester Title</label>
+                        <input type="text" id="semTitle" name="title" placeholder="e.g., First Semester" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn primary">Create Semester</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3>All Semesters</h3>
+            <div id="list-container">
+                <table class="admin-table" id="list">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Department ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="empty-state-icon">📚</div>
+                                <p>No semesters found. Create your first semester above.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <div>© SeatingMaster • Admin Panel</div>
+        </footer>
+    </div>
+
+    <script>
+        async function load() {
+            try {
+                const res = await fetch('/api/semesters');
+                const json = await res.json();
+                const t = document.getElementById('list');
+                
+                if (json.length === 0) {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Department ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <div class="empty-state-icon">📚</div>
+                                    <p>No semesters found. Create your first semester above.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    `;
+                } else {
+                    t.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Department ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${json.map(s => `<tr><td>${s.id}</td><td>${s.code}</td><td>${s.title}</td><td>${s.department_id}</td></tr>`).join('')}
+                        </tbody>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading semesters:', error);
+            }
+        }
+
+        document.getElementById('semForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const department_id = fd.get('department_id');
+            const title = fd.get('title');
+            const code = fd.get('code');
+            
+            if (!department_id || !title || !code) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/semesters', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        department_id: parseInt(department_id),
+                        title: title.trim(),
+                        code: code.trim()
+                    }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (res.ok) {
+                    e.target.reset();
+                    load();
+                } else {
+                    alert('Error creating semester');
+                }
+            } catch (error) {
+                console.error('Error creating semester:', error);
+                alert('Error creating semester');
+            }
+        });
+
+        load();
+    </script>
+</body>
+
+</html>

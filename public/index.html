@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SeatingMaster — Smart Exam Seating (Frontpage)</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <meta name="description" content="SeatingMaster — admin UI for exam seating, plan generation, validation and export.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="nav">
+      <div class="brand">
+        <div class="logo">SM</div>
+        <div>
+          <h1>SeatingMaster</h1>
+          <p>Smart, fair, simple exam seating</p>
+        </div>
+      </div>
+
+      <nav class="actions">
+        <a class="btn" href="./admin/dashboard.html">Admin</a>
+        <button class="btn">Demo DB</button>
+        <button class="btn primary">Launch Generator</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="pitch">
+          <h2>Make exam seating simple.</h2>
+          <p>SeatingMaster provides deterministic plan generation, adjacency validation, CSV imports, and PDF export. Built to be clear and easy to use.</p>
+
+          <div class="features" style="margin-bottom:12px">
+            <div class="chip">MySQL 8.0 / InnoDB</div>
+            <div class="chip">Transactions & Validation</div>
+            <div class="chip">CSV import</div>
+            <div class="chip">PDF export</div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn primary" id="demo-generate">Try Live Demo</button>
+            <button class="btn" id="download-pdf">Export</button>
+          </div>
+
+          <div style="margin-top:12px;color:rgba(255,255,255,0.7);font-size:13px">
+            <strong>Note:</strong> This demo runs entirely in your browser. No backend required for the demo.
+          </div>
+        </div>
+
+        <aside class="card" aria-label="Live seating preview">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Room preview</div>
+            <div class="room-config">
+              <label style="font-size:13px;color:rgba(255,255,255,0.7)">Rows</label>
+              <input id="rows" class="control" type="number" min="2" max="20" value="6">
+              <label style="font-size:13px;color:rgba(255,255,255,0.7)">Cols</label>
+              <input id="cols" class="control" type="number" min="2" max="20" value="10">
+            </div>
+          </div>
+
+          <div class="seat-canvas" id="canvas">
+            <div style="color:rgba(255,255,255,0.7);padding:12px;border-radius:8px;background:transparent;">Click "Try Live Demo" to populate the room. Press "Validate" to check adjacency.</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="legend" id="legend"></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" id="validate">Validate</button>
+              <button class="btn" id="reset">Reset</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="features-section">
+        <h2 class="section-title">Why Choose SeatingMaster?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Smart Algorithm</h3>
+            <p>Advanced seating algorithm ensures fair distribution and prevents adjacent seating of same-semester students.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Fast Generation</h3>
+            <p>Generate seating plans in seconds for multiple rooms and semesters simultaneously.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Easy Management</h3>
+            <p>Manage departments, semesters, rooms, and students all from one intuitive admin dashboard.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>CSV Import</h3>
+            <p>Bulk import students via CSV files. Save time and reduce manual data entry errors.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <h3>Validation</h3>
+            <p>Automatic adjacency validation ensures no two students from the same semester sit next to each other.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📥</div>
+            <h3>PDF Export</h3>
+            <p>Export seating plans as professional PDF documents ready for printing and distribution.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3>Setup</h3>
+            <p>Create departments, semesters, and define room configurations with rows and columns.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3>Import Students</h3>
+            <p>Upload student data via CSV or add students manually. Link them to their respective semesters.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3>Generate Plans</h3>
+            <p>Select rooms and semesters, then generate optimized seating arrangements automatically.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">4</div>
+            <h3>Export & Print</h3>
+            <p>Validate the plan, export as PDF, and distribute to exam halls and invigilators.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Fair Distribution</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">&lt;5s</div>
+            <div class="stat-label">Generation Time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">Room Capacity</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Adjacency Violations</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© SeatingMaster • Simple Demo • Timezone +05:00</div>
+      <div style="display:flex;gap:10px;align-items:center"><small style="color:rgba(255,255,255,0.6)">Prototype</small></div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
